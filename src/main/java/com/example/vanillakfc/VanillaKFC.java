@@ -35,6 +35,7 @@ import com.example.vanillakfc.listeners.FoodSaturationListener;
 import com.example.vanillakfc.listeners.FortuneLootListener;
 import com.example.vanillakfc.listeners.MobHealthDisplayListener;
 import com.example.vanillakfc.listeners.HappyGhastListener;
+import com.example.vanillakfc.listeners.HeldTorchLightListener;
 import com.example.vanillakfc.listeners.HorseHealthListener;
 import com.example.vanillakfc.listeners.IronGolemListener;
 import com.example.vanillakfc.listeners.LightningListener;
@@ -43,9 +44,11 @@ import com.example.vanillakfc.listeners.MobXpListener;
 import com.example.vanillakfc.listeners.NetherPortalScaleListener;
 import com.example.vanillakfc.listeners.NetherRoofVoidDamageListener;
 import com.example.vanillakfc.listeners.PetHealthDisplayListener;
+import com.example.vanillakfc.listeners.PetAmbientSoundTask;
 import com.example.vanillakfc.listeners.PodSpawnCooldownListener;
 import com.example.vanillakfc.listeners.RecipeDiscoveryListener;
 import com.example.vanillakfc.listeners.SharperFangsListener;
+import com.example.vanillakfc.listeners.ShulkerDuplicationListener;
 import com.example.vanillakfc.listeners.ShieldBreakListener;
 import com.example.vanillakfc.listeners.SkeletonListener;
 import com.example.vanillakfc.listeners.SleepStreakListener;
@@ -71,6 +74,7 @@ public class VanillaKFC extends JavaPlugin {
     private NetherRoofVoidDamageListener netherRoofVoidDamageListener;
     private ConcretePowderListener concretePowderListener;
     private PetHealthDisplayListener petHealthDisplayListener;
+    private PetAmbientSoundTask petAmbientSoundTask;
     private HappyGhastListener happyGhastListener;
     private CatLivesListener catLivesListener;
     private BeaconListener beaconListener;
@@ -84,6 +88,7 @@ public class VanillaKFC extends JavaPlugin {
     private XpCapListener xpCapListener;
     private WardenHelmetListener wardenHelmetListener;
     private LightLevelDebug lightLevelDebug;
+    private HeldTorchLightListener heldTorchLightListener;
 
     @Override
     public void onEnable() {
@@ -156,6 +161,7 @@ public class VanillaKFC extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new WallhacksListener(advancements), this);
         getServer().getPluginManager().registerEvents(new ChargedCreeperDeathMessageListener(), this);
         getServer().getPluginManager().registerEvents(new EnderChestShulkerListener(), this);
+        getServer().getPluginManager().registerEvents(new ShulkerDuplicationListener(), this);
         CustomRecipes.registerAll(this, getLogger());
 
         // Must come after registerAll - it reads the registry that call fills.
@@ -169,6 +175,10 @@ public class VanillaKFC extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new UnbreakingListener(), this);
 
+        heldTorchLightListener = new HeldTorchLightListener(this);
+        getServer().getPluginManager().registerEvents(heldTorchLightListener, this);
+        heldTorchLightListener.start();
+
         endermanDodgeSoundPackListener = new EndermanDodgeSoundPackListener();
         getServer().getPluginManager().registerEvents(endermanDodgeSoundPackListener, this);
         endermanDodgeSoundPackListener.start(this, getFile());
@@ -179,12 +189,15 @@ public class VanillaKFC extends JavaPlugin {
         netherRoofVoidDamageListener = new NetherRoofVoidDamageListener(this);
         netherRoofVoidDamageListener.start();
 
-        concretePowderListener = new ConcretePowderListener(this);
+        concretePowderListener = new ConcretePowderListener(this, advancements);
         concretePowderListener.start();
 
         petHealthDisplayListener = new PetHealthDisplayListener(this);
         getServer().getPluginManager().registerEvents(petHealthDisplayListener, this);
         petHealthDisplayListener.start();
+
+        petAmbientSoundTask = new PetAmbientSoundTask(this);
+        petAmbientSoundTask.start();
 
         tamedWolfListener = new TamedWolfListener(this);
         getServer().getPluginManager().registerEvents(tamedWolfListener, this);
@@ -234,6 +247,9 @@ public class VanillaKFC extends JavaPlugin {
         if (concretePowderListener != null) {
             concretePowderListener.stop();
         }
+        if (petAmbientSoundTask != null) {
+            petAmbientSoundTask.stop();
+        }
         if (petHealthDisplayListener != null) {
             petHealthDisplayListener.stop();
         }
@@ -272,6 +288,9 @@ public class VanillaKFC extends JavaPlugin {
         }
         if (xpCapListener != null) {
             xpCapListener.stop();
+        }
+        if (heldTorchLightListener != null) {
+            heldTorchLightListener.stop();
         }
         if (wardenHelmetListener != null) {
             wardenHelmetListener.stop();

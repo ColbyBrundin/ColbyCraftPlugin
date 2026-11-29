@@ -1,0 +1,16 @@
+{
+  "parent": "vanillakfc:root",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": { "id": "minecraft:gray_concrete" },
+    "title": "Add Some Rebar!",
+    "description": "Throw concrete powder into water and let it set.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

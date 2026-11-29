@@ -1,9 +1,11 @@
 package com.example.vanillakfc.listeners;
 
+import com.example.vanillakfc.advancements.Advancements;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
@@ -26,13 +28,16 @@ public final class ConcretePowderListener {
 
     private static final long SUBMERGED_MILLIS_REQUIRED = 3000L;
     private static final long POLL_INTERVAL_TICKS = 5L;
+    private static final String ADVANCEMENT = "add_some_rebar";
 
     private final Plugin plugin;
+    private final Advancements advancements;
     private final Map<UUID, Long> submergedSince = new HashMap<>();
     private BukkitTask task;
 
-    public ConcretePowderListener(Plugin plugin) {
+    public ConcretePowderListener(Plugin plugin, Advancements advancements) {
         this.plugin = plugin;
+        this.advancements = advancements;
     }
 
     public void start() {
@@ -69,11 +74,26 @@ public final class ConcretePowderListener {
                 if (now - submergedAt >= SUBMERGED_MILLIS_REQUIRED) {
                     item.setItemStack(new ItemStack(concrete, stack.getAmount()));
                     submergedSince.remove(id);
+                    awardThrower(item);
                 }
             }
         }
 
         submergedSince.keySet().retainAll(stillInWater);
+    }
+
+    // The thrower is whoever dropped or threw the stack; powder that fell out
+    // of a broken block, a chest or a dispenser has none, so nobody is owed
+    // the advancement for it. They do have to be online when it sets.
+    private void awardThrower(Item item) {
+        UUID throwerId = item.getThrower();
+        if (throwerId == null) {
+            return;
+        }
+        Player thrower = Bukkit.getPlayer(throwerId);
+        if (thrower != null) {
+            advancements.award(thrower, ADVANCEMENT);
+        }
     }
 
     // "WHITE_CONCRETE_POWDER" -> "WHITE_CONCRETE"; null for anything that
