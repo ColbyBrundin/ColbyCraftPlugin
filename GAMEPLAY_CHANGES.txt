@@ -58,6 +58,11 @@ Villager diamond tool/weapon/armor trade cost        | vanilla price           |
                                                                                  villagers updated once too)
 Unbreaking chance to still take damage (lvl 1/2/3)   | 50%/33.3%/25% tools,    | 75%/60%/50%, on every item
                                                        80%/73.3%/70% armor       and every action
+Thorns durability cost when it triggers              | 2 per triggered hit     | none - armor wears only from
+                                                                                 the hit itself, as without
+                                                                                 Thorns
+Light from a held torch (either hand)                | none                    | same as placed: 14 (torch/
+                                                                                 copper torch), 10 (soul torch)
 Fire Protection (renamed "Sharper Fangs")           | armor; fire damage     | wolf armor only; one level;
                                                         reduction, I-IV          +4 wolf attack damage. Old
                                                                                  armor converted
@@ -113,6 +118,8 @@ Anvil rename                                         | prior-work penalty + 1  |
 Enchanting Table recipe                              | 2 Diamonds + Book +     | 2 Diamond Blocks + Book +
                                                         4 Obsidian               4 Obsidian
 Rail / Powered Rail recipe output                    | 16 / 6                  | 32 / 16 (same ingredients)
+Wooden trapdoor recipe output (all 13 kinds)         | 2                       | 4 (same ingredients)
+Iron / Copper trapdoor recipe output                 | 1 / 1                   | 2 / 2 (same ingredients)
 Armor trim template duplication                      | 7 Diamonds              | 7 Leather (template + base block same)
 Drowned thrown-trident damage                        | 8                       | 4 (half; melee and player
                                                                                  tridents untouched)
@@ -183,12 +190,18 @@ End City treasure - diamond / emerald weight         | 5 / 2                   |
 End City treasure - diamond gear enchant pool        | on_random_loot (can     | in_enchanting_table (no
                                                         include Mending/curses/  Mending, curses, or Frost
                                                         Frost Walker)            Walker); iron gear unchanged
+Tamed pet / happy ghast ambient sounds               | avg every 8s (dog/cat), | 1/4 as often (avg every 32s
+                                                       22s (horse)               dog/cat, 88s horse)
+Creeper gunpowder drops (no Looting)                 | 0-2, avg 1              | 0-5, avg 2.5
+Creeper gunpowder drops - Looting bonus per level    | +0-1, avg +0.5          | unchanged (+0-1, avg +0.5)
 Blaze rod drops (player kill, no Looting)            | 0-1, avg 0.5            | 0/1/2 at 1/3 each, avg 1 (2x)
 Blaze rod drops - Looting bonus per level            | +0-1, avg +0.5          | unchanged (+0-1, avg +0.5)
 Blaze rod as furnace fuel                            | 12 items (2400 ticks)   | 16 items (3200 ticks); same
                                                                                  16 in blast furnace/smoker
 Shulker boxes in ender chests                        | allowed                 | can't be put in; ones already
                                                                                  inside stay, and can come out
+Shulker duplication (hit by a shulker bullet)        | up to 100%, less with   | never
+                                                       more shulkers nearby
 
 
 1. COMBAT & HOSTILE MOBS
@@ -646,6 +659,13 @@ as "Wolf Protection", a I-IV all-round damage reduction - see the last two point
   boxes and bundles are searched inside. Each batch converted is logged. The pass was restarted for Sharper Fangs, so chunks and players already
   covered for Wolf Protection are gone over once more.
 
+Thorns (bundled datapack: data/minecraft/enchantment/thorns.json)
+------------------------------------------------------------------
+Added 2026-11-05. Thorns no longer costs the armor any durability. In vanilla, every time Thorns triggers it takes 2 extra durability from the
+piece it's on, on top of what the hit itself costs. That extra cost is removed from the enchantment's definition; the damage dealt back to the
+attacker (1-5, on a 15% chance per level) is unchanged, and the armor still wears from the hit itself as normal. Applies to wolf armor with
+Thorns too.
+
 Bane of the Living (bundled datapack: data/minecraft/enchantment/bane_of_arthropods.json)
 ------------------------------------------------------------------
 - Bane of Arthropods is renamed "Bane of the Living" and reworked. It now adds +1.5 damage per level (1.5 / 3 / 4.5 / 6 / 7.5 for I-V) against every
@@ -751,10 +771,12 @@ apart from the plain item underneath.
   fade to silence by 16 blocks; these stay audible to 20 and barely fade on the way (about 0.3 volume close by to 0.2 at 20 blocks), and
   creepers are twice as loud as that (0.6 to 0.45). Mobs with a step sound of their own (zombies, skeletons, spiders, the Warden, ...) use it;
   the rest, creepers included, use the sound of the block they're walking on. Only the wearer hears the extra steps.
-- Looks (own textures since 2026-10-29, in the resource pack under assets/vanillakfc/textures/): the Heart is a cyan Warden heart in the
-  Warden's own palette, split by dark seams like the one on its chest; the Helmet is the netherite shape in a dark Warden blue, with amethyst
-  crystals on the top corners and cheek plates coloured like the Warden's tendrils - the icon (item/warden_helmet.png) and the worn armor
-  (entity/equipment/humanoid/warden.png) alike. Items only carry the texture's name, so editing the PNGs changes every existing one too.
+- Looks (own textures since 2026-10-29, in the resource pack under assets/vanillakfc/textures/): the Heart is a round, dark sculk orb with
+  pale bone-coloured patches around its rim and glowing cyan veins at the centre (redrawn 2026-11-03; it was first a cyan heart shape split by
+  dark seams); the Helmet is the netherite shape in a dark Warden blue, with amethyst crystals on the top corners and cheek plates coloured
+  like the Warden's tendrils - the icon (item/warden_helmet.png) and the worn armor (entity/equipment/humanoid/warden.png) alike. On the worn
+  armor the crystals' side faces were lightened to the same pale amethyst as their tops on 2026-11-03. Items only carry the texture's name,
+  so editing the PNGs changes every existing one too.
 - /customgive <targets> <item> [amount] (operators only, permission vanillakfc.give): gives the custom items, named vanillakfc:warden_heart
   and vanillakfc:warden_helmet (tab-completed; the bare id works too). Vanilla's /give can't name them - they're vanilla items underneath, and
   new item ids need a client mod. Leftovers that don't fit are dropped at the player's feet, as with /give.
@@ -779,7 +801,23 @@ apart from the plain item underneath.
 - Recipes now appear in the book once a player is holding the ingredients, like vanilla's own. Vanilla drives that off per-recipe advancements that
   only exist for minecraft:-namespaced recipes, so the 237 recipes registered under this plugin's namespace were previously invisible until a player
   happened to craft one by hand - which is what made them show up "only after making one". Players carrying alternates unlocked by the older build get
-  them cleared on join.
+  them cleared on join. Since 2026-11-19 this covers every recipe in the game, not just these - see the next point.
+- Every recipe unlocks on holding its ingredients (added 2026-11-19; RecipeDiscoveryListener): any recipe in the game - vanilla's, the bundled
+  datapack's and the plugin's own - is added to the recipe book as soon as a player has one of each of its different ingredients in their
+  inventory at the same time. Quantity doesn't matter: one cobblestone is enough to unlock the furnace. Covers crafting (including the
+  dye-a-bundle/shulker-box kind), smelting, blasting, smoking, campfire, stonecutter and smithing-table recipes.
+  - This is on top of vanilla's own unlocks, not instead of them. Vanilla unlocks each recipe when you pick up one particular item, which is
+    sometimes not an ingredient at all, and those unlocks still happen. So a recipe now shows up at whichever comes first. The cases this fixes
+    are the ones where vanilla's item is something you wouldn't have yet: Rails unlocked only on picking up a Minecart, and Powered, Detector
+    and Activator Rails only on picking up a Rail, so they appeared only after crafting one. Now iron and sticks are enough for Rails, and gold,
+    sticks and redstone for Powered Rails.
+  - Custom items don't count as the vanilla item underneath. A Warden Heart doesn't unlock the Beacon, and a Warden Helmet doesn't unlock the
+    smithing recipes for a Netherite Helmet. They still count for the Warden Helmet recipe, which is built to take a Heart.
+  - Hidden block-position alternates are still never added (see above).
+  - Special recipes with no fixed ingredients (fireworks, map copying, banner copying, armor dyeing and so on) are left to vanilla. They aren't
+    shown in the book anyway.
+  - Checked when a player joins, the tick after their inventory changes, and after /minecraft:reload. Anyone who joins already holding the
+    materials gets the matching recipes straight away.
 - Netherite Block recipe rebuilt as a fixed 2x2 shape (top-left of the grid) of Netherite Ingots.
 - Netherite smithing upgrades switched to Block: every smithing-table upgrade recipe now takes a Netherite Block as its "addition" instead of an
   ingot.
@@ -789,7 +827,13 @@ apart from the plain item underneath.
   shulker box is unchanged.
 - Rail output doubled and Powered Rail output raised (added 2026-10-23; bundled datapack, data/minecraft/recipe/rail.json and powered_rail.json):
   one craft makes 32 Rails instead of 16, and 16 Powered Rails instead of 6. Ingredients, shapes and recipe ids are vanilla's, so they unlock in
-  the recipe book as before. Detector and Activator Rails are unchanged.
+  the recipe book as before, and now also on holding their ingredients (see "Every recipe unlocks on holding its ingredients" above). Detector
+  and Activator Rails are unchanged.
+- Wooden trapdoor output doubled (added 2026-11-06; bundled datapack, data/minecraft/recipe/<wood>_trapdoor.json): one craft makes 4 trapdoors
+  instead of 2, for every kind that made 2 - oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, poplar, bamboo, crimson
+  and warped. Iron and copper trapdoors are doubled too, 1 -> 2 per craft (iron_trapdoor.json, copper_trapdoor.json). Ingredients, shapes and
+  recipe ids are vanilla's. Waxing a copper trapdoor with honeycomb is still one for one; exposed, weathered and oxidized ones still come only
+  from copper aging.
 - Armor trim template duplication takes 7 Leather instead of 7 Diamonds (added 2026-10-29; bundled datapack,
   data/minecraft/recipe/<trim>_armor_trim_smithing_template.json for all 18 trims). The template and its base block (Cobblestone, Sandstone,
   Copper Block, etc.) stay where they were, and it still makes 2. Recipe ids are vanilla's, so they unlock in the recipe book as before. The
@@ -973,7 +1017,8 @@ Added 2026-10-04. A player killed by a charged creeper's death message names it 
   combat history.
 - "Charged Creeper" is plain English text, not translated - unlike vanilla's "Creeper", which each client shows in its own language.
 
-Custom advancements (bundled datapack, DeathMilestoneListener, ChargedCreeperKillListener, WallhacksListener, SleepStreakListener)
+Custom advancements (bundled datapack, DeathMilestoneListener, ChargedCreeperKillListener, WallhacksListener, SleepStreakListener,
+ConcretePowderListener)
 ------------------------------------------------------------------
 A "VanillaKFC" advancement tab, in the plugin's own vanillakfc: namespace, so nothing here touches or overrides a vanilla advancement.
 - vanillakfc:root - the tab itself. Completes on its own the first tick a player is in the world (minecraft:tick trigger), so the tab is always
@@ -1003,6 +1048,11 @@ A "VanillaKFC" advancement tab, in the plugin's own vanillakfc: namespace, so no
   (a streak of 4 going in, so the 5th night in a row). Challenge frame, toast and chat announcement on, Red Bed icon. Awarded by
   SleepStreakListener to every player still in bed when the night skips - players who weren't sleeping don't get it, even in the same world.
   Re-testable with "/advancement revoke <player> only vanillakfc:gambling_addiction". Added 2026-10-29.
+- vanillakfc:add_some_rebar - "Add Some Rebar!", awarded for turning concrete powder into concrete by throwing it into water (the item mechanic
+  under "Concrete powder in water", section 9). Regular task frame, toast and chat announcement on, Gray Concrete icon. Awarded by
+  ConcretePowderListener, at the moment the stack sets, to the player who dropped or threw it, if they're online. Powder with no thrower (fallen
+  out of a broken block, a chest or a dispenser) earns it for nobody, and so does vanilla's placed-block conversion. Re-testable with
+  "/advancement revoke <player> only vanillakfc:add_some_rebar". Added 2026-11-19.
 - The death count is read from the server's own scoreboard: any objective whose criterion is deathCount, whatever the objective is called, so it works
   with an existing counter as-is. The advancement
   then agrees with the number players already see on a sidebar. The highest such objective wins if there are several. (The first count read each
@@ -1092,6 +1142,14 @@ Added 2026-10-12.
   one out by swapping it with another item still works, as long as the item going in isn't itself a shulker box.
 - Everything else about ender chests is vanilla.
 
+Shulkers never duplicate (ShulkerDuplicationListener)
+------------------------------------------------------------------
+Added 2026-11-10.
+- In vanilla, a shulker hit by a shulker bullet teleports and may leave a copy of itself behind (a high chance when few other shulkers are
+  nearby). That copy is never made now, whatever the circumstances. Being hit by a shulker bullet is the only way a shulker duplicates, so this
+  covers every case.
+- The hit shulker still teleports away as in vanilla; only the copy is gone. Shulkers that spawn with End cities are unchanged.
+
 
 9. LOOT TABLES
 ==================================================================
@@ -1150,6 +1208,15 @@ End City treasure chests (EndCityLootListener)
   candidate's real weight/cost-range/item-compatibility live from the server's enchantment registry rather than a hardcoded list. Iron gear is
   unaffected and can still roll Mending, Frost Walker, or either curse.
 
+Creeper gunpowder drops (bundled datapack: data/minecraft/loot_table/entities/creeper.json)
+------------------------------------------------------------------
+Added 2026-11-05.
+- A creeper now drops 0-5 gunpowder instead of vanilla's 0-2, each amount equally likely (avg 2.5 instead of 1). Looting's bonus is left as
+  vanilla: each level adds a uniform 0-1 (avg +0.5), so averages go 1/1.5/2/2.5 -> 2.5/3/3.5/4 for Looting 0/I/II/III, and Looting III tops out
+  at 8. Like vanilla, it drops whatever kills it, not just players, and a creeper that explodes drops nothing.
+- The music disc drop when any skeleton-type mob kills a creeper is unchanged. Done the same way as the blaze rod change below: a copy of vanilla's
+  26.3 file with only the base range widened.
+
 Blaze rod drops (bundled datapack: data/minecraft/loot_table/entities/blaze.json)
 ------------------------------------------------------------------
 - Base blaze rod drop doubled. Vanilla's player-kill drop is a uniform 0-1 (avg 0.5); it's now 0, 1 or 2 with exactly 1/3 odds each (avg 1) - the
@@ -1164,11 +1231,34 @@ Blaze rod fuel (bundled datapack: data/minecraft/context_int_provider/cooking/ti
   of vanilla's file with only the base number changed. Vanilla's divide-by-2 for fast-cooking blocks is kept, so a rod lasts 1600 ticks in a blast
   furnace or smoker, which cook twice as fast - also 16 items there.
 
+Held torch light (HeldTorchLightListener)
+------------------------------------------------------------------
+Added 2026-11-05. Holding a torch in the main hand or offhand makes the player give off the same light as the torch does placed: 14 for a
+torch or copper torch, 10 for a soul torch. (It was half that when first added, the same day.) Redstone torches don't count. If both hands hold
+one, the brighter wins.
+- The light sits at the player's head (their feet while swimming or crawling) and follows them every tick.
+- Visual only: it's a light block shown to nearby players (within 48 blocks) and never placed in the world, so it doesn't stop mobs spawning
+  and nothing is left behind if the server stops. The /lightdebug overlay doesn't see it either.
+- Only lights air: no light underwater, or when both the head and feet spots are taken by something like tall grass.
+- Not in spectator mode or while dead.
+
 Concrete powder in water (ConcretePowderListener)
 ------------------------------------------------------------------
 - New mechanic: vanilla only converts concrete powder to concrete when it's a placed block touching water; the dropped/thrown item form never
   converts. A concrete powder item stack (any amount) sitting continuously in water for 3 seconds is swapped in place for the matching concrete color,
   same stack size. Leaving the water resets the wait.
+- The player who dropped or threw the powder earns the "Add Some Rebar!" advancement when it sets (section 7, Custom advancements).
+
+Quieter pets (PetAmbientSoundTask)
+------------------------------------------------------------------
+Added 2026-11-06. Tamed pets - dogs, cats, parrots, horses, donkeys, mules, llamas, camels and any other tameable mob - and all happy ghasts
+(ghastlings included) make their ambient sounds a quarter as often as vanilla: barks, pants, whines and growls, meows and purrs, parrot chatter
+and mob imitations, neighs, happy ghast coos. Hurt and death sounds, and every sound that isn't ambient (eating, a horse being saddled, a dog
+shaking off water), are unchanged. Wild animals, untamed wolves/cats/horses and so on are unchanged.
+- It's the same timing pattern as vanilla, stretched to four times as long, so sounds still come at irregular moments, just less often. Average
+  gap between sounds: 8 s -> 32 s for a dog, cat or parrot, 22 s -> 88 s for a horse, about 38 s -> 2.5 min for a happy ghast being ridden.
+- Like vanilla, getting hurt restarts the wait for the next ambient sound.
+- Works on server internals (vanilla's ambient-sound timer on the mob), so it needs checking when Paper is updated.
 
 Pet health display (PetHealthDisplayListener)
 ------------------------------------------------------------------

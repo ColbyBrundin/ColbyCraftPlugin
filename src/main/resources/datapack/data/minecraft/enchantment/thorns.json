@@ -8,19 +8,10 @@
       {
         "affected": "attacker",
         "effect": {
-          "type": "minecraft:all_of",
-          "effects": [
-            {
-              "type": "minecraft:damage_entity",
-              "damage_type": "minecraft:thorns",
-              "max_damage": 5.0,
-              "min_damage": 1.0
-            },
-            {
-              "type": "minecraft:change_item_damage",
-              "amount": 2.0
-            }
-          ]
+          "type": "minecraft:damage_entity",
+          "damage_type": "minecraft:thorns",
+          "max_damage": 5.0,
+          "min_damage": 1.0
         },
         "enchanted": "victim",
         "requirements": {
