@@ -9,6 +9,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.ShapedRecipe;
+import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.inventory.recipe.CraftingBookCategory;
 import org.bukkit.inventory.SmithingTransformRecipe;
 import org.bukkit.plugin.Plugin;
@@ -156,6 +157,10 @@ public final class CustomRecipes {
         List<RecipeChoice> choices = new ArrayList<>();
         if (recipe instanceof ShapedRecipe shaped) {
             for (RecipeChoice choice : shaped.getChoiceMap().values()) {
+                addIfAbsent(choices, choice);
+            }
+        } else if (recipe instanceof ShapelessRecipe shapeless) {
+            for (RecipeChoice choice : shapeless.getChoiceList()) {
                 addIfAbsent(choices, choice);
             }
         } else if (recipe instanceof SmithingTransformRecipe smithing) {
@@ -489,6 +494,15 @@ public final class CustomRecipes {
         recipe.shape("II ", "II ", "   ");
         recipe.setIngredient('I', Material.NETHERITE_INGOT);
         register(recipe);
+
+        // Un-crafting gives back the 4 ingots a block now costs, not vanilla's 9,
+        // which would turn 4 ingots into 9.
+        NamespacedKey uncraftKey = NamespacedKey.minecraft("netherite_ingot_from_netherite_block");
+        Bukkit.removeRecipe(uncraftKey);
+        ShapelessRecipe uncraft = new ShapelessRecipe(uncraftKey, new ItemStack(Material.NETHERITE_INGOT, 4));
+        uncraft.addIngredient(Material.NETHERITE_BLOCK);
+        uncraft.setGroup("netherite_ingot");
+        register(uncraft);
     }
 
     private static void switchNetheriteUpgradesToBlock() {

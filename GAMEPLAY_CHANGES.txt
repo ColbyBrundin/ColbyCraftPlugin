@@ -117,6 +117,7 @@ Anvil rename                                         | prior-work penalty + 1  |
                                                         alongside other work
 Enchanting Table recipe                              | 2 Diamonds + Book +     | 2 Diamond Blocks + Book +
                                                         4 Obsidian               4 Obsidian
+Netherite Block <-> Netherite Ingots                  | 9 ingots each way       | 4 ingots each way (2x2)
 Rail / Powered Rail recipe output                    | 16 / 6                  | 32 / 16 (same ingredients)
 Wooden trapdoor recipe output (all 13 kinds)         | 2                       | 4 (same ingredients)
 Iron / Copper trapdoor recipe output                 | 1 / 1                   | 2 / 2 (same ingredients)
@@ -180,7 +181,7 @@ Nether <-> Overworld portal coordinate ratio         | 8:1 (1 Nether block =   |
 Nether roof (above the bedrock ceiling, Y>=128)      | safe to stand on        | void damage (4 dmg/10 ticks,
                                                                                  bypasses invulnerability)
 Fishing treasure - enchanted book odds               | 1 in 6 (~16.7%)         | 1 in 12 (~8.3%, exactly half)
-Fortune ore-block drop count (level I/II/III)        | ~uniform, see section 9 | custom table, see section 9
+Fortune ore-block drop multiplier (level I/II/III)   | ~uniform, see section 9 | custom table, see section 9
 Lapis Ore base drop (no Fortune)                     | random 4-9              | flat 1
 Fortune on crop drop counts (see section 9)          | raises the drop count   | no effect - same as an
                                                                                  unenchanted tool
@@ -819,6 +820,8 @@ apart from the plain item underneath.
   - Checked when a player joins, the tick after their inventory changes, and after /minecraft:reload. Anyone who joins already holding the
     materials gets the matching recipes straight away.
 - Netherite Block recipe rebuilt as a fixed 2x2 shape (top-left of the grid) of Netherite Ingots.
+- A Netherite Block un-crafts into 4 Netherite Ingots, the 4 it costs, instead of vanilla's 9 (changed 2026-11-29). Before, 4 ingots could be
+  crafted into a block and broken back down into 9. Same recipe id (minecraft:netherite_ingot_from_netherite_block).
 - Netherite smithing upgrades switched to Block: every smithing-table upgrade recipe now takes a Netherite Block as its "addition" instead of an
   ingot.
 - Chain output doubled (vanilla's ingredients/shape otherwise untouched).
@@ -1172,9 +1175,13 @@ Fortune on ore blocks (FortuneLootListener)
     III             1x 40%, 2x 20%, 3x 20%, 4x 20%   1x 20%, 2x 60%, 3x 10%,
                                                       4x 10%
 
+  The table is a multiplier on the block's normal drop: the base is what the same break would drop without Fortune, re-rolled from the block's own
+  loot table (copper ore's 2-5 raw copper, an amethyst cluster's 4 shards, 1 for the rest), then multiplied by one roll from the table. So Fortune
+  III on copper ore averages 3.5 x 2.1 = 7.35 raw copper. Fixed 2026-11-29: the listener used to set the count straight to the table's number
+  (1-4) instead of multiplying, which made Fortune drop less than no Fortune on copper ore, nether gold ore and amethyst clusters.
   Fortune levels above III (only reachable via commands) fall through to unmodified vanilla behavior.
-- Lapis Ore's base drop (no Fortune) is flattened from vanilla's randomized 4-9 to a flat 1, matching every other ore in this list - Fortune scales
-  the count from there using the table above, not vanilla's randomized base roll.
+- Lapis Ore's base drop (no Fortune) is flattened from vanilla's randomized 4-9 to a flat 1, matching every other ore in this list - Fortune
+  multiplies that 1 using the table above, not vanilla's randomized base roll.
 
 Fortune on crops (CropFortuneListener)
 ------------------------------------------------------------------
